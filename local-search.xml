@@ -4,6 +4,35 @@
   
   
   <entry>
+    <title>XSS DOM型</title>
+    <link href="/Crow.github.io/2026/11/27/XSS-DOM%E5%9E%8B/"/>
+    <url>/Crow.github.io/2026/11/27/XSS-DOM%E5%9E%8B/</url>
+    
+    <content type="html"><![CDATA[<p>工具:</p><p>环境:本地皮卡丘靶场</p><p>内容:研究XSS DOM型,此博客包含了皮卡丘上的两道DOM型题目</p><p>原理:可控参数(输入框,注入点)被前端程序放到了会解析它的位置(sink),导致字符串被升级成代码执行</p><img width="1392" height="1026" alt="7f3e79a4305448d9ff6b602698ba4a2d" src="https://github.com/user-attachments/assets/8afbe18e-85ab-4020-9b4d-80ef48f91ed9" /><p><strong>和反射型的对比:</strong> 反射型的payload得先送到服务器,服务器亲手将它拼进HTML再返回给浏览器;而DOM型中服务器给的HTML死的,payload由浏览器里的JS自己从Sourse里读出来,拼进Sink的.想要分辨可以通过抓包看响应,反射型中可以在响应里看见自己的payload,DOM型则搜不到(所以DOM型比反射型更加隐蔽)</p><h2 id="一-进入XSS-DOM型环境"><a href="#一-进入XSS-DOM型环境" class="headerlink" title="一,进入XSS DOM型环境"></a>一,进入XSS DOM型环境</h2><img width="2478" height="1384" alt="656864bafd11590d5ab21c44edf81064" src="https://github.com/user-attachments/assets/a3e2e67e-9a23-48f7-80f6-9ea6efecdb98" /><h2 id="二-输入payload"><a href="#二-输入payload" class="headerlink" title="二,输入payload"></a>二,输入payload</h2><figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs html">&quot;&#x27;&gt;<span class="hljs-tag">&lt;<span class="hljs-name">img</span> <span class="hljs-attr">src</span>=<span class="hljs-string">x</span> <span class="hljs-attr">onerror</span>=<span class="hljs-string">alert(1)</span>&gt;</span><br></code></pre></td></tr></table></figure><img width="2480" height="1390" alt="ef1765641e9b707bc7ebcbcc7f4227d1" src="https://github.com/user-attachments/assets/09f42a19-eaf8-4e10-b39e-1b7248117a0f" /><p>提交后成功返回了1</p><p>在网页输入框中,有时用户的输入会被包含在标签,函数里面,所以直接输<code>&lt;script&gt;alert(1)&lt;/script&gt;</code>不一定会生效,而这一段payload前面有<code>&quot;&#39;&gt;</code>能将大多数的标签给闭合掉,让浏览器JS可以顺利执行我们后面的代码,实战中可以先无脑的输入这个,如果不行再去看源码找闭合</p><h2 id="三-看看闭合的原理"><a href="#三-看看闭合的原理" class="headerlink" title="三,看看闭合的原理"></a>三,看看闭合的原理</h2><p>用F12,在搜索框里输入click me定位到关键点,可以看到关键行上onclick 属性调用了domxss()函数.</p><img width="2484" height="1450" alt="db85a8a13e1f8e56933dee65b585324d" src="https://github.com/user-attachments/assets/83ec1451-a8d3-479f-ae1d-d2678790d4c7" /><p>去Debugger里搜索domxss</p><img width="2480" height="958" alt="a34ae6570ad4e9df595d50bc0b02928c" src="https://github.com/user-attachments/assets/e612d325-1842-4950-8a4a-b89ba18579af" /><p>看到关键行第892和893行.输入框取值 → 存进 str → 拼进 <code>&lt;a href=&#39;...&#39;&gt;</code> → innerHTML 写进 id&#x3D;dom 的空 div</p><p>可以看见在str前面,有herf的‘和<code>&lt;a的&gt;</code>没有闭合,所以我们输入的那串比较万能的payload中是’和&gt;起到了关键作用</p><h2 id="四-干下一个环境"><a href="#四-干下一个环境" class="headerlink" title="四,干下一个环境"></a>四,干下一个环境</h2><img width="2480" height="1438" alt="83004e3bbb8c31dea5b95eb9aec436f8" src="https://github.com/user-attachments/assets/3fbb3f42-e103-452e-a3d8-396152925036" /><h2 id="五-先在输入框输入111看看效果"><a href="#五-先在输入框输入111看看效果" class="headerlink" title="五,先在输入框输入111看看效果"></a>五,先在输入框输入111看看效果</h2><img width="2480" height="1434" alt="3fcfd0321180997eb363ed64dbcad2c5" src="https://github.com/user-attachments/assets/1026645e-4b1f-42f7-b0e2-7f1026156a50" /><p>发现URL上出现了<code>text=111</code></p><p>本题用我们上一题的payload同样也会生效,这里我们直接去看看源码,不用上一题的payload</p><h2 id="六-看源码"><a href="#六-看源码" class="headerlink" title="六,看源码"></a>六,看源码</h2><p>F12之后去输入框搜索”有些费尽心机”定位到输出那一行,发现了关键函数domxss</p><p>这里就不配图了</p><p>然后我们去Debugger搜domxss</p><img width="2478" height="936" alt="4ca9bc0dd196e816e2f8f0d872d5698f" src="https://github.com/user-attachments/assets/0d020a5b-ffac-4c2b-ba56-a9f327c9ef12" /><p>关键行第910行,onclick告诉我们点击”有些费尽心机”这行字会触发domxss这个函数,说明这一题的XSS触发是靠点击那个蓝字.而不是直接弹窗(和上一题的区别)</p><p>第897行是函数的内部关键点,我们用<code>&#39; onclick=&quot;alert(&#39;xss&#39;)&quot;&gt;</code>,这个payload的开头的,和结尾的&gt;是用来闭合href的’和<code>&lt;a的&gt;</code></p><h2 id="七-验证可以实现攻击"><a href="#七-验证可以实现攻击" class="headerlink" title="七,验证可以实现攻击"></a>七,验证可以实现攻击</h2><p>上传后我们点击蓝色的那行字,成功弹出了XSS</p><img width="2482" height="1394" alt="388e619e974bacb4b696df568feab4dd" src="https://github.com/user-attachments/assets/8c49dad1-db0a-4ea8-adf5-bda7a925dacd" /><hr><p>⚠️ 声明：本文涉及的攻击技术仅供网络安全学习与授权测试（如CTF靶场）使用。严禁用于任何未授权的真实网络环境，否则将触犯法律！</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>XSS</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>XSS</tag>
+      
+      <tag>CTF</tag>
+      
+      <tag>Web</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>XSS储存型</title>
     <link href="/Crow.github.io/2026/11/27/XSS%E5%82%A8%E5%AD%98%E5%9E%8B/"/>
     <url>/Crow.github.io/2026/11/27/XSS%E5%82%A8%E5%AD%98%E5%9E%8B/</url>
@@ -196,9 +225,9 @@
       
       <tag>Web</tag>
       
-      <tag>Apache</tag>
-      
       <tag>小专栏</tag>
+      
+      <tag>Apache</tag>
       
     </tags>
     
@@ -256,9 +285,9 @@
       
       <tag>Web</tag>
       
-      <tag>小专栏</tag>
-      
       <tag>信息读取</tag>
+      
+      <tag>小专栏</tag>
       
     </tags>
     
@@ -436,9 +465,9 @@
       
       <tag>文件上传</tag>
       
-      <tag>Burp Suite</tag>
-      
       <tag>Pikachu</tag>
+      
+      <tag>Burp Suite</tag>
       
       <tag>MIME</tag>
       
@@ -467,11 +496,11 @@
       
       <tag>文件上传</tag>
       
-      <tag>Burp Suite</tag>
-      
       <tag>Curl</tag>
       
       <tag>Pikachu</tag>
+      
+      <tag>Burp Suite</tag>
       
     </tags>
     
