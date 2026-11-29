@@ -4,6 +4,35 @@
   
   
   <entry>
+    <title>XSS 盲打型</title>
+    <link href="/Crow.github.io/2026/11/29/XSS-%E7%9B%B2%E6%89%93%E5%9E%8B/"/>
+    <url>/Crow.github.io/2026/11/29/XSS-%E7%9B%B2%E6%89%93%E5%9E%8B/</url>
+    
+    <content type="html"><![CDATA[<p>工具:</p><p>环境:皮卡丘靶场</p><p>内容:研究XSS 盲打,并结合简单的皮卡丘靶场示例进行理解</p><p><strong>原理:</strong></p><p>你提交 payload 的地方，和 payload 真正触发的地方，不是同一个浏览器。留言框是你在填，但看到这条留言、触发脚本的是管理员或者 Bot 的浏览器——弹窗弹在它屏幕上，你这边啥也看不见，所以叫”盲”。既然看不见,如何确定自己攻击成不成功?靠的是Webhook,只要它收到请求，就说明 payload 执行了、攻击点成立。</p><p><strong>方法:</strong></p><p>首先判断是不是盲打.</p><img width="1370" height="862" alt="d9247b0edef5c1c8c1ba8b106b8753d6" src="https://github.com/user-attachments/assets/22885e87-d835-4907-9fe6-cdf246bbe8da" /><p>然后去查看源码,找找有没有要闭合的,payload怎么写,如果找不到的话,可以尝试用探针,即一条一条的试,每种尝试给一个编号,在Webhook收到哪种编号就说明哪种有效</p><p><strong>盲打的特点:</strong></p><p>它有点像看不见的储存型,攻击点一般在那种留言框,报名随机抽奖的地方(因为这里管理员和Bot会访问)</p><p>与储存型的区别:1,看不见.2,储存型的payload在前台,每个用户都能访问并中招,而盲打的payload在后台,攻击的是有权限的人.</p><h2 id="一-进入靶场-点一下右上角的提示"><a href="#一-进入靶场-点一下右上角的提示" class="headerlink" title="一,进入靶场,点一下右上角的提示"></a>一,进入靶场,点一下右上角的提示</h2><p>给出了后台的路径</p><img width="2476" height="1452" alt="89833b57454828b24d80c56f258b8d0f" src="https://github.com/user-attachments/assets/c1f227d6-ed81-40b4-a97e-3d5c28ca1088" /><h2 id="二-访问后台-再点提示-给出了管理员的账户密码"><a href="#二-访问后台-再点提示-给出了管理员的账户密码" class="headerlink" title="二,访问后台,再点提示,给出了管理员的账户密码"></a>二,访问后台,再点提示,给出了管理员的账户密码</h2><img width="2484" height="1458" alt="4043c6219be8ab4de2bf3467ec02e96a" src="https://github.com/user-attachments/assets/0b7b12b0-254b-4b78-bc46-e8d420fd8da1" /><p>其实皮卡丘很多登录框的账户密码都是admin&#x2F;123456</p><p>说明:这里不是入侵后台,XSS漏洞的实现是一种交互式的,一个人无法完成,我们得既是攻击者,又是管理员,这样才能看见攻击效果</p><p>登进去,意见列表还为空</p><img width="2486" height="1398" alt="8c4691bdcc735d028c368794e53ff154" src="https://github.com/user-attachments/assets/411a5ad7-0cf0-4abf-b985-bf3e6d021830" /><h2 id="三-盲打"><a href="#三-盲打" class="headerlink" title="三,盲打"></a>三,盲打</h2><p>回到评论界面,第一个框输入<code>&lt;script&gt;alert(document.domain)&lt;/script&gt;</code>,第二个输入<code>&lt;script&gt;alert(1)&lt;/script&gt;</code>,到这里上传上去之后,我们什么都看不见,没有弹窗,这也是盲打的精髓</p><h2 id="四-验证"><a href="#四-验证" class="headerlink" title="四,验证"></a>四,验证</h2><p>接下来,我们从被攻击的管理员的视角看看会发生什么</p><p>返回后台刷新,弹了两个窗</p><img width="2480" height="1484" alt="340f376c1f9ffedb625615b9574a414d" src="https://github.com/user-attachments/assets/c4d429d6-af27-417e-9840-16a209c31413" /><img width="2478" height="1490" alt="4f1ff71e0cce6ea643d76699268e9cfb" src="https://github.com/user-attachments/assets/3a10c0fa-4cbd-4d56-9969-dbffe687aea3" /><p>我们被自己攻击了!!!!!</p><p>全部叉掉之后出现了一条空记录</p><img width="2484" height="1392" alt="769bef8d905d50afee5c5c38b360e7df" src="https://github.com/user-attachments/assets/f9df1547-e778-4b33-af0e-f676f7420bd8" /><p>哼,是哪个帅气的黑客干的?</p><hr><p>⚠️ 声明：本文涉及的攻击技术仅供网络安全学习与授权测试（如CTF靶场）使用。严禁用于任何未授权的真实网络环境，否则将触犯法律！</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>XSS</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>XSS</tag>
+      
+      <tag>CTF</tag>
+      
+      <tag>Web</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>XSS DOM型</title>
     <link href="/Crow.github.io/2026/11/27/XSS-DOM%E5%9E%8B/"/>
     <url>/Crow.github.io/2026/11/27/XSS-DOM%E5%9E%8B/</url>
@@ -225,9 +254,9 @@
       
       <tag>Web</tag>
       
-      <tag>小专栏</tag>
-      
       <tag>Apache</tag>
+      
+      <tag>小专栏</tag>
       
     </tags>
     
@@ -285,9 +314,9 @@
       
       <tag>Web</tag>
       
-      <tag>信息读取</tag>
-      
       <tag>小专栏</tag>
+      
+      <tag>信息读取</tag>
       
     </tags>
     
