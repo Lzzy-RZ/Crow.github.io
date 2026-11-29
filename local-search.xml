@@ -4,6 +4,35 @@
   
   
   <entry>
+    <title>SQL基本原理</title>
+    <link href="/Crow.github.io/2026/11/29/SQL%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86/"/>
+    <url>/Crow.github.io/2026/11/29/SQL%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86/</url>
+    
+    <content type="html"><![CDATA[<p>工具:ai</p><p>环境:</p><p>内容:梳理一下SQL注入的基本原理.</p><p>核心原理：网站没做过滤，把用户输入的”数据”拼接成了”代码”.这一点和XSS的原理很像,XSS和SQL的区别在哪儿?XSS跨站脚本攻击,攻击的是’人’(用户,管理员,Bot)而SQL攻击的是数据库,除此之外,XSS的payload用的是JS代码,而SQL的payload用的是SQL语句</p><p><strong>简单理解数据库:</strong></p><p>数据库是一个仓库,页面是仓库外面的墙,墙上开不开门,开几扇,由后端代码决定,它会读SELECT里被点名的那几列,然后渲染出其中的几个格子,开着的门叫做(回显位)</p><p>像现实世界一样,只要你开了门,没把我堵死,我就能出来.所以找到回显位之后,我们甚至可能把整个仓库一点一点搬空.</p><p>门本身不挑货,不存在特定数据只能从特殊门出的情况,但是门本身对数据有限制,一是门的大小,页面显示的长度有限,如果想一次性拿出很多数据,则会被截断,得用limit一页一页递出去,二是出门限制,得先将HTML中的上下文给闭合掉(把数据打包好),才能把数据送出去</p><p>门是动态的,渲染的位置变了,门也跟着变.</p><p><strong>五种手法:</strong></p><h2 id="1-联合查询注入-union"><a href="#1-联合查询注入-union" class="headerlink" title="1,联合查询注入(union)"></a>1,联合查询注入(union)</h2><p><strong>条件:</strong> 页面会直接回显查询结果</p><p><strong>原理:</strong> union能将两条SELECT的结果拼在一张表里输出</p><h2 id="2-报错注入"><a href="#2-报错注入" class="headerlink" title="2,报错注入"></a>2,报错注入</h2><p><strong>条件:</strong> 页面会显示数据库报错信息</p><p><strong>原理:</strong> 用几个会在报错信息里夹带私货的函数,最常用 extractvalue 和 updatexml,数据库报错时会把整个参数内容打印在错误信息里,每条报错只吐一个结果，要用 limit 逐条翻。适合能看见报错但数据不回显的站。</p><h2 id="3-布尔盲注"><a href="#3-布尔盲注" class="headerlink" title="3,布尔盲注"></a>3,布尔盲注</h2><p><strong>条件:</strong> 页面啥也不显示，但对真假条件反应不同（比如真条件有内容、假条件内容消失）</p><p><strong>原理:</strong> 既然数据看不见，就把它变成「能观察的信号」。先 <code>and 1=1</code> 和 <code>and 1=2</code> 确认两种页面状态，然后逐字符猜数据</p><h2 id="4-时间盲注"><a href="#4-时间盲注" class="headerlink" title="4,时间盲注"></a>4,时间盲注</h2><p><strong>条件:</strong> 页面连状态都完全一样，真假条件页面长得一模一样。</p><p><strong>原理:</strong> 把信号从「页面长相」搬到「响应时间」上。payload 形如 <code>and if(ascii(substr(database(),1,1))&gt;64, sleep(5), 0)</code>——猜对了服务器睡 5 秒才回包，你看响应耗时就知道真假。原理跟布尔盲注完全同构，只是观察窗口换成了时间。速度最慢，靠 sqlmap 跑。</p><h2 id="5-堆叠注入"><a href="#5-堆叠注入" class="headerlink" title="5,堆叠注入"></a>5,堆叠注入</h2><p><strong>条件:</strong> 服务端用了支持多语句执行的接口（比如 PHP 的 mysqli_multi_query）</p><p><strong>原理:</strong> 直接用 ; 结束第一条语句，另起一条完全独立的新语句：<code>1; insert into users values(...)#</code>。它是唯一能直接执行增删改的，威力最大，但受限于服务端接口——大多数默认只跑一条语句</p><p><strong>防御方式</strong></p><ul><li><strong>1,预编译(参数化查询)(治根)</strong></li><li><strong>2,输入校验(辅助)</strong></li><li><strong>3,数据库账号权限(限损)</strong></li><li><strong>4,配置与监控(外围加固)</strong></li></ul><hr><p>⚠️ 声明：本文涉及的攻击技术仅供网络安全学习与授权测试（如CTF靶场）使用。严禁用于任何未授权的真实网络环境，否则将触犯法律！</p>]]></content>
+    
+    
+    <categories>
+      
+      <category>SQL</category>
+      
+    </categories>
+    
+    
+    <tags>
+      
+      <tag>SQL</tag>
+      
+      <tag>CTF</tag>
+      
+      <tag>Web</tag>
+      
+    </tags>
+    
+  </entry>
+  
+  
+  
+  <entry>
     <title>XSS 盲打型</title>
     <link href="/Crow.github.io/2026/11/29/XSS-%E7%9B%B2%E6%89%93%E5%9E%8B/"/>
     <url>/Crow.github.io/2026/11/29/XSS-%E7%9B%B2%E6%89%93%E5%9E%8B/</url>
@@ -20,11 +49,11 @@
     
     <tags>
       
-      <tag>XSS</tag>
-      
       <tag>CTF</tag>
       
       <tag>Web</tag>
+      
+      <tag>XSS</tag>
       
     </tags>
     
@@ -49,11 +78,11 @@
     
     <tags>
       
-      <tag>XSS</tag>
-      
       <tag>CTF</tag>
       
       <tag>Web</tag>
+      
+      <tag>XSS</tag>
       
     </tags>
     
@@ -78,11 +107,11 @@
     
     <tags>
       
-      <tag>XSS</tag>
-      
       <tag>CTF</tag>
       
       <tag>Web</tag>
+      
+      <tag>XSS</tag>
       
     </tags>
     
@@ -107,11 +136,11 @@
     
     <tags>
       
-      <tag>XSS</tag>
-      
       <tag>CTF</tag>
       
       <tag>Web</tag>
+      
+      <tag>XSS</tag>
       
     </tags>
     
@@ -165,11 +194,11 @@
     
     <tags>
       
-      <tag>XSS</tag>
-      
       <tag>CTF</tag>
       
       <tag>Web</tag>
+      
+      <tag>XSS</tag>
       
     </tags>
     
@@ -254,9 +283,9 @@
       
       <tag>Web</tag>
       
-      <tag>Apache</tag>
-      
       <tag>小专栏</tag>
+      
+      <tag>Apache</tag>
       
     </tags>
     
@@ -314,9 +343,9 @@
       
       <tag>Web</tag>
       
-      <tag>小专栏</tag>
-      
       <tag>信息读取</tag>
+      
+      <tag>小专栏</tag>
       
     </tags>
     
@@ -494,9 +523,9 @@
       
       <tag>文件上传</tag>
       
-      <tag>Pikachu</tag>
-      
       <tag>Burp Suite</tag>
+      
+      <tag>Pikachu</tag>
       
       <tag>MIME</tag>
       
@@ -525,11 +554,11 @@
       
       <tag>文件上传</tag>
       
+      <tag>Burp Suite</tag>
+      
       <tag>Curl</tag>
       
       <tag>Pikachu</tag>
-      
-      <tag>Burp Suite</tag>
       
     </tags>
     
