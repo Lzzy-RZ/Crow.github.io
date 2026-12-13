@@ -22,8 +22,6 @@
       
       <tag>随笔</tag>
       
-      <tag>生活</tag>
-      
     </tags>
     
   </entry>
@@ -47,11 +45,11 @@
     
     <tags>
       
+      <tag>SQL注入</tag>
+      
       <tag>CTF</tag>
       
       <tag>Web</tag>
-      
-      <tag>SQL注入</tag>
       
       <tag>MySQL</tag>
       
@@ -71,14 +69,14 @@
     
     <categories>
       
-      <category>SQL</category>
+      <category>SQL注入</category>
       
     </categories>
     
     
     <tags>
       
-      <tag>SQL</tag>
+      <tag>SQL注入</tag>
       
       <tag>CTF</tag>
       
@@ -581,9 +579,9 @@
       
       <tag>文件上传</tag>
       
-      <tag>Pikachu</tag>
-      
       <tag>Burp Suite</tag>
+      
+      <tag>Pikachu</tag>
       
       <tag>MIME</tag>
       
@@ -612,11 +610,11 @@
       
       <tag>文件上传</tag>
       
+      <tag>Burp Suite</tag>
+      
       <tag>Curl</tag>
       
       <tag>Pikachu</tag>
-      
-      <tag>Burp Suite</tag>
       
     </tags>
     
